@@ -1,0 +1,7 @@
+flask
+pandas
+requests
+schedule
+matplotlib
+scikit-learn
+joblib

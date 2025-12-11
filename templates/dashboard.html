@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Automation Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>Weather Automation & Analytics Dashboard</h1>
+
+    {% if data.avg_temp is none %}
+        <p>No data available yet. Run <code>automation.py</code> to start collecting data.</p>
+    {% else %}
+        <div class="stats">
+            <div class="card">
+                <h3>Average Temp (°C)</h3>
+                <p>{{ data.avg_temp }}</p>
+            </div>
+            <div class="card">
+                <h3>Max Temp (°C)</h3>
+                <p>{{ data.max_temp }}</p>
+            </div>
+            <div class="card">
+                <h3>Min Temp (°C)</h3>
+                <p>{{ data.min_temp }}</p>
+            </div>
+            <div class="card">
+                <h3>Average Humidity (%)</h3>
+                <p>{{ data.avg_humidity }}</p>
+            </div>
+        </div>
+
+        {% if next_pred %}
+        <div class="forecast">
+            <h3>Next predicted temperature (°C): {{ next_pred }}</h3>
+        </div>
+        {% endif %}
+
+        <canvas id="tempChart"></canvas>
+    {% endif %}
+</div>
+
+<script>
+    const records = {{ data.records | tojson }};
+    if (records.length > 0) {
+        const labels = records.map(r => r.datetime);
+        const temps = records.map(r => r.temperature);
+        const ctx = document.getElementById('tempChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: temps,
+                    fill: false,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>
